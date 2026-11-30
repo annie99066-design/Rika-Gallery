@@ -61,6 +61,18 @@
   }
   document.title = SITE.texts.wordmark + ' — ' + SITE.texts.subtitle;
 
+  /* ── 每次開啟都從 hero 開始 ──
+   * 瀏覽器預設會記住上次的捲動位置，網址若帶著 #commission 也會直接跳過去；
+   * 這裡關掉捲動記憶、清掉網址上的 #，並讓導覽連結只捲動、不改網址。 */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const target = document.querySelector(a.getAttribute('href')); if (!target) return;
+    e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' });
+  });
+
   /* ── 區塊標題：<section id="x"> 內的 [data-title] 填入 SITE.nav 對應的 title ── */
   SITE.nav.forEach((n) => { const t = $('#' + n.id + ' [data-title]'); if (t) t.textContent = n.title; });
 
