@@ -42,6 +42,8 @@ foreach ($o in Get-Objects (Read-Text 'data/categories.js')) {
   if (-not (Get-Field $o 'name')) { Fail "category $id has no name" }
   if ($patternNames -cnotcontains $pattern) { Fail "category $id pattern not found: assets/patterns/$pattern.png" }
   if ($usedPatterns.ContainsKey($pattern)) { Fail "pattern '$pattern' used by both $($usedPatterns[$pattern]) and $id" } else { $usedPatterns[$pattern] = $id }
+  $bp = Get-Field $o 'bannerPattern'
+  if ($bp -and $patternNames -cnotcontains $bp) { Fail "category $id bannerPattern not found: assets/patterns/$bp.png" }
   $cats[$id] = @{ cover = $cover; count = 0 }; $catOrder += $id
 }
 if ($catOrder.Count -lt 1) { Fail 'no categories found in data/categories.js' }
@@ -61,7 +63,7 @@ foreach ($o in Get-Objects (Read-Text 'data/works.js')) {
   }
   if ($id -cne [System.IO.Path]::GetFileNameWithoutExtension($file)) { Fail "work id '$id' must equal file name without extension ('$file')" }
   if (-not $cats.ContainsKey($cat)) { Fail "work $id has unknown category '$cat'" } elseif (-not $hidden) { $cats[$cat].count++ }
-  foreach ($f in 'title', 'year', 'medium', 'desc') { if ($null -eq (Get-Field $o $f)) { Fail "work $id is missing '$f'" } }
+  foreach ($f in 'title', 'medium', 'desc') { if ($null -eq (Get-Field $o $f)) { Fail "work $id is missing '$f'" } }
   $tm = [regex]::Match($o, 'tags:\s*\[([^\]]*)\]')
   if ($tm.Success) { [regex]::Matches($tm.Groups[1].Value, '"([^"]*)"') | ForEach-Object { if ($_.Groups[1].Value -cnotmatch $slugRule) { Fail "work $id tag must be lowercase slug: $($_.Groups[1].Value)" } } }
   if ($hidden) { $hiddenCount++ }

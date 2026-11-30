@@ -46,7 +46,11 @@
   document.addEventListener('dragstart', (e) => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 
   /* ── 頁首（依 SITE.nav 產生，連結到首頁上的各區塊） ── */
-  const socialLinks = SITE.artist.socials.map((s) => '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">𝕏 ' + esc(s.label) + '</a>').join('');
+  /* 社群帳號：有 url 才加超連結，url 留空時只顯示文字 */
+  const socialHtml = (s, cls) => s.url
+    ? '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(s.url) + '" target="_blank" rel="noopener">𝕏 ' + esc(s.label) + '</a>'
+    : '<span' + (cls ? ' class="' + cls + ' no-link"' : ' class="no-link"') + '>𝕏 ' + esc(s.label) + '</span>';
+  const socialLinks = SITE.artist.socials.map((s) => socialHtml(s)).join('');
   const header = $('#siteHeader');
   if (header) {
     header.outerHTML =
@@ -94,8 +98,9 @@
     $('#vImg').src = paths.full(w); $('#vImg').alt = w.title;
     $('#vChip').innerHTML = '<i style="background-image:url(' + paths.pattern(c.pattern) + ')"></i>' + esc(c.name);
     $('#vTitle').textContent = w.title;
-    $('#vMeta').textContent = w.year + ' · ' + w.medium;
-    $('#vDesc').textContent = w.desc;
+    $('#vMeta').textContent = w.medium;
+    $('#vDesc').textContent = w.desc || '';
+    $('#vDesc').hidden = !w.desc;                       // 描述留空時不顯示
     $('#vTags').innerHTML = (w.tags || []).map((t) => '<span class="tag-chip">#' + esc(t) + '</span>').join('');
     $('#vCount').textContent = String(vIdx + 1).padStart(2, '0') + ' / ' + String(vList.length).padStart(2, '0');
   }
@@ -113,7 +118,7 @@
 
   window.Gallery = {
     SITE, cats: CATS, works, catById, workById, paths,
-    worksOf, shuffle, allTags, protectImg, openViewer, showCategory,
+    worksOf, shuffle, allTags, protectImg, openViewer, showCategory, socialHtml,
     isViewerOpen: () => !viewer.hidden,
     $, esc,
     reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches

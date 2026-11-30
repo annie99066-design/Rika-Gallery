@@ -14,7 +14,7 @@
   $('#aboutName').textContent = A.displayName;
   $('#aboutRole').textContent = A.role;
   $('#aboutBio').textContent = A.bio;
-  $('#aboutSocials').innerHTML = A.socials.map((s) => '<a class="pill ghost" href="' + esc(s.url) + '" target="_blank" rel="noopener">𝕏 ' + esc(s.label) + '</a>').join('');
+  $('#aboutSocials').innerHTML = A.socials.map((s) => G.socialHtml(s, 'pill ghost')).join('');
 
   let hop = 0;
   setInterval(() => { hop++; cats.forEach((c, i) => { c.style.transform = (hop + i) % 2 ? 'translateY(-13px)' : 'none'; }); }, 340);

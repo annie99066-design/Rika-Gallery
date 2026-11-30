@@ -8,6 +8,9 @@
   if (!$('#commission')) return;
 
   $('#commissionNote').textContent = C.note;
+  const notice = $('#commissionNotice');
+  notice.hidden = !!C.open;                               // 不開放委託時顯示提示
+  notice.textContent = C.notice || '';
   $('#yonkoma').innerHTML = C.steps.map((s, i) =>
     '<div class="koma"><span class="no">' + (i + 1) + '</span><div class="art" style="background-image:url(' + paths.pattern(s.pattern) + ')"></div>' +
     '<h4>' + esc(s.title) + '</h4><p>' + esc(s.text) + '</p></div>').join('');

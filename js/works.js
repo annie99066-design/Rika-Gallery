@@ -42,35 +42,48 @@
     row.querySelectorAll('.tag-chip').forEach((b) => b.addEventListener('click', () => { currentTag = b.dataset.t; render(); }));
   }
 
-  /* 漫畫分格：依比例排成等高列，每個分類開頭插入章節格 */
+  /* 分類橫幅：滿版寬，底圖由 pattern 與 bannerPattern 兩種正方形圖紋交錯拼成棋盤格（每格小，不會模糊） */
+  function bannerEl(c, Wc) {
+    const h = Wc < 700 ? 130 : 220, rowsN = 2, gapPx = 5;
+    const tile = (h - 6 - gapPx * (rowsN - 1)) / rowsN;               // 6 = 上下框線
+    const cols = Math.ceil((Wc - 6 + gapPx) / (tile + gapPx));
+    const a = paths.pattern(c.pattern), b = paths.pattern(c.bannerPattern || c.pattern);
+    let cells = '';
+    for (let r = 0; r < rowsN; r++) for (let k = 0; k < cols; k++) cells += '<i style="background-image:url(' + ((r + k) % 2 ? b : a) + ')"></i>';
+    const el = document.createElement('div');
+    el.className = 'title-banner';
+    el.style.height = h + 'px';
+    el.innerHTML = '<div class="banner-tiles" style="grid-template-columns:repeat(' + cols + ',' + tile + 'px);grid-auto-rows:' + tile + 'px;gap:' + gapPx + 'px">' + cells + '</div>' +
+      '<div class="bubble-title"><b>' + esc(c.name) + '</b><span>' + esc(c.label) + '</span></div>';
+    return el;
+  }
+
+  /* 漫畫分格：每個分類＝橫幅＋依比例排成的等高列（每類都從新的一列開始） */
   function renderComic() {
     const box = $('#comicView'), Wc = box.clientWidth, gap = 14, targetH = Wc < 700 ? 170 : 250;
     const gs = groups(), flat = gs.flatMap((g) => g.list);
     box.innerHTML = '';
     if (!flat.length) { box.innerHTML = '<p class="empty mono">' + esc(G.SITE.texts.ui.empty) + '</p>'; return; }
-    const items = [];
-    gs.forEach((g) => { items.push({ title: g.c, a: 1 }); g.list.forEach((w) => items.push({ w, a: ratio[w.id] || 1 })); });
-    const rows = []; let row = [], sum = 0;
-    items.forEach((it) => { row.push(it); sum += it.a; if (sum * targetH + gap * (row.length - 1) >= Wc) { rows.push({ row, h: (Wc - gap * (row.length - 1)) / sum }); row = []; sum = 0; } });
-    if (row.length) rows.push({ row, h: Math.min(targetH, (Wc - gap * (row.length - 1)) / sum) });
-    rows.forEach((r) => {
-      const rowEl = document.createElement('div'); rowEl.className = 'row';
-      r.row.forEach((it) => {
-        const el = document.createElement(it.title ? 'div' : 'button');
-        el.className = 'panel' + (it.title ? ' title-panel' : '');
-        el.style.width = (it.a * r.h) + 'px'; el.style.height = r.h + 'px';
-        if (it.title) {
-          el.style.backgroundImage = 'url(' + paths.pattern(it.title.pattern) + ')';
-          el.innerHTML = '<div class="bubble-title"><b>' + esc(it.title.name) + '</b><span>' + esc(it.title.label) + '</span></div>';
-        } else {
+    gs.forEach((g) => {
+      const grp = document.createElement('div'); grp.className = 'cat-group';
+      grp.appendChild(bannerEl(g.c, Wc));
+      const rows = []; let row = [], sum = 0;
+      g.list.forEach((w) => { const a = ratio[w.id] || 1; row.push({ w, a }); sum += a; if (sum * targetH + gap * (row.length - 1) >= Wc) { rows.push({ row, h: (Wc - gap * (row.length - 1)) / sum }); row = []; sum = 0; } });
+      if (row.length) rows.push({ row, h: Math.min(targetH, (Wc - gap * (row.length - 1)) / sum) });
+      rows.forEach((r) => {
+        const rowEl = document.createElement('div'); rowEl.className = 'row';
+        r.row.forEach((it) => {
+          const el = document.createElement('button'); el.className = 'panel';
+          el.style.width = (it.a * r.h) + 'px'; el.style.height = r.h + 'px';
           const img = G.protectImg(new Image()); img.src = paths.thumb(it.w); img.alt = it.w.title; img.loading = 'lazy';
           el.appendChild(img);
           el.insertAdjacentHTML('beforeend', '<span class="say">' + esc(it.w.title) + '</span>');
           el.addEventListener('click', () => G.openViewer(flat, flat.indexOf(it.w)));
-        }
-        rowEl.appendChild(el);
+          rowEl.appendChild(el);
+        });
+        grp.appendChild(rowEl);
       });
-      box.appendChild(rowEl);
+      box.appendChild(grp);
     });
   }
 
@@ -81,6 +94,8 @@
   }
 
   document.addEventListener('gallery:category', (e) => { if (catById[e.detail]) { currentCat = e.detail; currentTag = ''; render(); } });
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderComic, 150); });
+  /* 容器寬度改變時重新排版（比 window resize 可靠） */
+  let rt, lastW = 0;
+  new ResizeObserver(() => { const w = $('#comicView').clientWidth; if (w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(renderComic, 150); }).observe($('#comicView'));
   render();
 })();

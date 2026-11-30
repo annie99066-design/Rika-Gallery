@@ -63,12 +63,13 @@
 ├── templates/section.html   新區塊範本（HTML ＋ JS）
 ├── tools/
 │   ├── serve.ps1         本地預覽伺服器
-│   └── check.ps1         完成檢查＋自動產生縮圖
+│   ├── check.ps1         完成檢查＋自動產生縮圖
+│   └── layout-editor.html  （本機專用，不上傳）作品區排版調整器：作者拖拉調整後匯出 JSON 給 AI 參考
 └── assets/
     ├── works/            作品原圖
     ├── thumbs/           縮圖（check.ps1 自動產生，禁止手動修改）
     ├── patterns/         傘面圖紋（取自 rain.png）
-    ├── site/             介面素材（貓咪 gigi_cat.png、hana_cat.png 等）
+    ├── site/             介面素材（貓咪 gigi_cat.png、hana_cat.png、分頁小圖示 favicon.png 等）
     └── bg/               背景圖
 ```
 
@@ -122,7 +123,7 @@
 | `.tab` | 帶圖紋圓點的膠囊標籤 | 分類篩選 |
 | `.tag-chip` | `#標籤` 小膠囊 | 角色標籤篩選 |
 | `.panel` | 3px 深灰框的漫畫格，滑過出現白網點＋圓角對話框標題 | 作品縮圖 |
-| `.title-panel` | 圖紋底＋圓形對話框 | 分類章節格 |
+| `.title-banner` | 滿版寬橫幅：兩種圖紋的正方形小格交錯拼成棋盤（格間留白線）＋中央圓形對話框 | 分類標題（每個分類作品的上方） |
 | `.bubble` | 圓角對話框（帶尖角） | 說明文字區塊 |
 | `.koma` | 四格漫畫格（左上編號圓章） | 流程、步驟 |
 | `.mono` / `.dim` / `.center` | 等寬小字／淡色／置中 | 輔助資訊 |
@@ -171,10 +172,10 @@
 ### 5.2 各區塊內容（由上到下）
 | 區塊 | 內容 |
 | :--- | :--- |
-| `hero` | 巨型字標、副標、雨、透視雨傘、傘面右側「DRAG TO SPIN」提示、吊牌代表作、水漥、右側分類資訊（編號、名稱、代號、作品數、VIEW MORE、RELOAD）、左下分類圓鈕 |
-| `works` | `Works` 標題 → 分類標籤列 → #標籤列（有標籤才顯示）→ 漫畫分格 |
+| `hero` | 分成兩層：`.hero-stage`（巨型字標、副標、雨、透視雨傘、傘面右側「DRAG TO SPIN」提示、吊牌代表作、水漥；`hero.js` 以這一層計算尺寸）與 `.hero-panel`（分類資訊：編號、名稱、代號、作品數、VIEW MORE、RELOAD；分類圓鈕）。電腦版面板疊在舞台上（資訊在右、圓鈕在左下）；手機版（820px 以下）面板移到舞台下方，網點背景延伸到面板。 |
+| `works` | `Works` 標題 → 分類標籤列 → #標籤列（有標籤才顯示）→ 每個分類：分類橫幅＋漫畫分格 |
 | `about` | `About` 標題 → 彈跳貓咪＋水漥 ／ 自介對話框＋社群 |
-| `commission` | `Commission` 標題 → 說明小字 → 四格流程 |
+| `commission` | `Commission` 標題 → 不開放時的提示（紅燈小點＋【委託未開放】）→ 說明小字 → 四格流程 |
 
 ---
 
@@ -182,28 +183,29 @@
 
 ### 6.1 `data/works.js`（一行一幅）
 ```js
-{ id: "rain", file: "rain.png", category: "other", title: "Rain", year: "2026",
-  medium: "Digital Illustration", desc: "一句話描述。", tags: ["luxiem"], hidden: false }
+{ id: "rain", file: "rain.png", category: "other", title: "Rain",
+  medium: "Digital Illustration", desc: "", tags: ["luxiem"], hidden: false }
 ```
 | 欄位 | 必填 | 說明 |
 | :--- | :--- | :--- |
 | `id` | ✅ | ＝檔名去掉副檔名，唯一 |
 | `file` | ✅ | `assets/works/` 內的檔名，大小寫完全一致 |
 | `category` | ✅ | 必須是 `categories.js` 裡存在的 id |
-| `title` / `year` / `medium` / `desc` | ✅ | 文字資訊；`year` 用字串 |
+| `title` / `medium` / `desc` | ✅ | 文字資訊；標題用英文；`desc` 可以是空字串 `""`，留空時彈窗不顯示描述。作品資料**不記錄年份** |
 | `tags` | 選填 | 角色／團體標籤陣列 |
 | `hidden` | 選填 | `true` 時不顯示（下架但保留資料） |
 
 ### 6.2 `data/categories.js`（陣列順序＝顯示順序＝傘片順序）
 ```js
-{ id: "full_scale", name: "正比人物", label: "_love.OvO_", pattern: "lattice", cover: "k_chann" }
+{ id: "full_scale", name: "正比人物", label: "_love.OvO_", pattern: "lattice", bannerPattern: "violet", cover: "k_chann" }
 ```
 | 欄位 | 說明 |
 | :--- | :--- |
 | `id` | 分類代號 |
-| `name` | 中文名（標籤、hero 側欄、章節格） |
+| `name` | 中文名（標籤、hero 側欄、分類橫幅） |
 | `label` | 英文小代號 |
-| `pattern` | 圖紋名，對應 `assets/patterns/<pattern>.png`；**每類不重複**。可用：zigzag lattice triangle cross harlequin lime violet diamond |
+| `pattern` | 主圖紋，用在傘面、水漥、標籤圓點，對應 `assets/patterns/<pattern>.png`；**每類不重複**。可用：zigzag lattice triangle cross harlequin lime violet diamond |
+| `bannerPattern` | 選填。分類橫幅的第二個圖紋，和 `pattern` 交錯拼成棋盤格；可以和其他分類重複；省略時橫幅只用 `pattern` |
 | `cover` | 代表作的作品 id，必須屬於本分類 |
 
 ### 6.3 分類與標籤的分工
@@ -214,10 +216,10 @@
 | 欄位 | 內容 |
 | :--- | :--- |
 | `texts` | Loading 文字、字標、副標；`texts.ui` 是介面短標籤，HTML 用 `data-ui="key"` 取用 |
-| `artist` | 作者名稱、頭銜、自介、吉祥物圖（`mascots`）、about 水漥圖紋、社群連結 |
+| `artist` | 作者名稱、頭銜、自介（英文）、吉祥物圖（`mascots`）、about 水漥圖紋、社群帳號（`url` 留空字串時只顯示文字、不加超連結） |
 | `nav` | 區塊清單 `{ id, label, title }`，順序＝頁首導覽順序＝區塊在頁面上的順序 |
 | `umbrella.minPanels` | 傘片下限 |
-| `commission` | 說明小字與四格流程步驟 |
+| `commission` | `open`（是否開放委託；`false` 時在流程上方顯示 `notice` 提示）、說明小字與四格流程步驟 |
 
 ---
 
@@ -231,8 +233,8 @@
 3. **水漥**：圖紋＝正面傘片的分類圖紋，點擊或滑過會有漣漪；點擊同樣捲動到 works 並切換分類。
 4. **吊牌**：掛在傘柄 J 形彎鉤下方，位於傘面和水漥之間，左右輕微擺動；顯示正面分類的代表作，切換時直接換圖（不翻轉）。點擊開啟作品彈窗；RELOAD 會在同分類隨機換一張。吊牌上**不放**分類文字標籤。
 5. **作品排序**：每個分類的**代表作固定第一**，其餘作品**每次載入頁面用 Fisher–Yates 隨機洗牌**。ALL 依分類順序串接。
-6. **漫畫分格**：依圖片比例自動排成等高的列，不裁切、不手動排版。每個分類開頭插入一格 `.title-panel`。
-7. **作品彈窗**：大圖＋資訊（分類、標題、年份、媒材、描述、標籤），可切換上一張／下一張，按 ESC 或點背景關閉。
+6. **漫畫分格**：每個分類由上到下是「分類橫幅 `.title-banner`（滿版寬，電腦版高 220px、手機版 130px）」＋「作品列」。作品依圖片比例自動排成等高的列，不裁切、不手動排版；每個分類都從新的一列開始。橫幅底圖用正方形小格拼成，不可把單張圖紋拉大當底圖（會模糊）。
+7. **作品彈窗**：大圖＋資訊（分類、標題、媒材、描述、標籤），可切換上一張／下一張，按 ESC 或點背景關閉。
 8. **捲動**：整頁可以從 hero 一路捲動到頁尾；頁首錨點連結以平滑捲動跳到各區塊，區塊頂端會留出頁首的高度。
 9. **防盜**：所有作品 `<img>` 都要 `draggable="false"` 並阻止右鍵選單（用 `Gallery.protectImg(img)`），彈窗大圖上方要有透明防護層。
 10. **減少動態**：系統設定為減少動態（`prefers-reduced-motion`）時，停止雨和吊牌擺動。

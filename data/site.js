@@ -24,11 +24,11 @@ window.SITE = {
     handle:      "rika",
     displayName: "RIKA",
     role:        "ILLUSTRATOR & FANART CREATOR",
-    bio:         "Independent illustrator focusing on crisp flat-color aesthetics, character silhouettes, and stylized visual storytelling.",
+    bio:         "An illustrator who loves virtual streamers, virtual idols, and different kinds of anime games.",
     mascots:     ["./assets/site/gigi_cat.png", "./assets/site/hana_cat.png"],  // Loading 與 about 的彈跳貓咪（去背 PNG）
     puddlePattern: "cross",                                                    // about 區塊水漥圖紋（assets/patterns/ 內的名稱）
-    socials: [
-      { label: "@rika_7sec",     url: "https://x.com/rika_7sec" },
+    socials: [                                       // url 留空字串 = 只顯示文字、不加超連結
+      { label: "@rika_7sec",     url: "" },
       { label: "@hururu_drawww", url: "https://x.com/hururu_drawww" }
     ]
   },
@@ -51,12 +51,14 @@ window.SITE = {
 
   /* commission 區塊 */
   commission: {
-    note: "FLOW · 委託流程（文字暫定）",
+    open:   false,                                   // true = 開放委託；false = 顯示下方 notice
+    notice: "【委託未開放】",                          // 前面會自動加紅燈小點
+    note:   "FLOW · 委託流程",
     steps: [
-      { title: "詢問與需求", text: "透過 X 私訊告知用途、角色資料與期望交期。", pattern: "zigzag" },
-      { title: "報價與排程", text: "確認內容後提供報價與預計完成時間。",       pattern: "lattice" },
-      { title: "草稿確認",   text: "提供草稿，可在此階段調整構圖與細節。",     pattern: "triangle" },
-      { title: "完稿交付",   text: "完成上色後交付高解析度檔案。",             pattern: "cross" }
+      { title: "詢問與需求", text: "透過郵件或私訊聯繫，說明用途、角色資料與期望交期等需求。",         pattern: "zigzag" },
+      { title: "報價與排程", text: "確認需求後提供報價與交付期限，並視委託內容支付訂金。",             pattern: "lattice" },
+      { title: "草稿確認",   text: "提供草稿確認無設定錯誤，細節修改程序依詢問階段商定之範圍進行。", pattern: "triangle" },
+      { title: "完稿交付",   text: "交付成圖檔案並完成訂單。",                                         pattern: "cross" }
     ]
   }
 };

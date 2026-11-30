@@ -28,7 +28,7 @@
   if (!N) return;
 
   /* ── 雨傘幾何 ── */
-  const hero = $('#hero'), uc = $('#umbrellaCanvas'), ctx = uc.getContext('2d');
+  const hero = $('#heroStage'), uc = $('#umbrellaCanvas'), ctx = uc.getContext('2d');   // 尺寸以舞台為準（手機版資訊面板在舞台下方）
   const rc = $('#rainCanvas'), rctx = rc.getContext('2d');
   const repeat = Math.max(1, Math.ceil(SITE.umbrella.minPanels / N));
   const P = N * repeat, STEP = Math.PI * 2 / P;
