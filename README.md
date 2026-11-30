@@ -9,7 +9,7 @@
 - **內容**：展示二創（Fanart）與插畫作品、作者簡介、社群連結與委託流程。
 - **一頁式結構**，由上到下分成四個區塊：
   - **hero**：可以拖曳轉動的透視雨傘，傘片對應作品分類；傘柄下掛著代表作吊牌；水漥會跟著傘片換圖紋，點擊有漣漪。
-  - **works**：依圖片比例自動排版的漫畫分格，可以依分類或角色標籤篩選，點擊作品開啟彈窗。
+  - **works**：依圖片比例自動排版的漫畫分格，每個分類上方有圖紋拼貼的橫幅，可以依分類篩選（已預留角色標籤功能），點擊作品開啟彈窗。
   - **about**、**commission**（四格漫畫式流程）。
 - **技術**：純靜態 HTML／CSS／Vanilla JS，沒有框架，也不需要打包，部署在 GitHub Pages。
 - **設計重點**：內容和畫面完全分開。作者最常做的「增減作品、調整分類、修改文字」只需要改 `data/` 資料夾裡的三個檔案。
@@ -43,13 +43,30 @@ AI 讀完 CLAUDE.md §0 之後，會把圖片改成 `new_work.png` 放進 `asset
 **範例：之後要新增一個「FAQ」區塊**
 AI 照 CLAUDE.md §8.6 的步驟：把 `templates/section.html` 的區塊貼進 `index.html`，改成 `faq`，建立 `js/faq.js`，在 `data/site.js` 的 `nav` 加一筆。頁首連結和區塊標題會自動出現，風格和其他區塊一致。最後用 `check.ps1` 確認區塊、程式和載入順序都正確。
 
+### 更新紀錄：照規則實際做過的修改
+
+網站和 CLAUDE.md 建好之後的內容調整，都是照 CLAUDE.md §8 的 SOP 進行。每次**只改 `data/` 資料檔**（必要時加上素材），完成後執行 `check.ps1` 確認 PASS 才上傳：
+
+| 修改內容 | 改動的檔案 | 對應規則 |
+| :--- | :--- | :--- |
+| 分類「其他」改名為「幾何與塗鴉」 | `data/categories.js` | §8.3 調整分類 |
+| 修改 13 幅作品的英文標題 | `data/works.js` | §8.5 修改文字 |
+| 清空暫定的作品描述、移除年份欄位 | `data/works.js` | §6.1 資料格式 |
+| 更新 About 英文自介；其中一個 X 帳號改為只顯示文字 | `data/site.js` | §8.5 修改文字 |
+| 改寫委託流程四步驟，並標示「委託未開放」 | `data/site.js` | §6.4 `commission` |
+| 刪除兩張未列入作品資料的圖 | `assets/works/`（縮圖由 check.ps1 自動清除） | §8.2 下架作品 |
+
 ---
 
 ## 本地預覽與檢查
 
+以下兩個工具都是 PowerShell 腳本，需在 **Windows** 執行，不需要另外安裝 Python 或 Node.js：
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/serve.ps1     # 開 http://localhost:8080/
+powershell -ExecutionPolicy Bypass -File tools/serve.ps1     # 本地預覽，開 http://localhost:8080/
 powershell -ExecutionPolicy Bypass -File tools/check.ps1     # 完成檢查＋產生縮圖
 ```
+
+網站本身是純靜態檔案，任何作業系統的瀏覽器都能正常瀏覽。
 
 > 網站作品多為二創（Fanart），版權屬於原作與各角色權利人；插畫圖檔請勿轉載或另作他用。
