@@ -1,0 +1,33 @@
+<!--
+  新區塊範本（見 CLAUDE.md §8.6）
+  網站是一頁式：所有內容都是 index.html <main> 裡的 <section>，靠捲動或頁首導覽切換。
+  步驟：
+  1. 把下面的 <section> 貼進 index.html 的 <main>，放在想要的位置（頁面由上到下的順序）
+  2. 把所有「sectionname」改成區塊 id（小寫英文＋底線）
+  3. 在 index.html 最下方、其他區塊 script 之後加上：<script src="./js/sectionname.js"></script>
+  4. 在 data/site.js 的 nav 加一筆 { id: "sectionname", label: "SECTIONNAME", title: "Sectionname" }
+     → 頁首會自動出現連結，[data-title] 會自動填入標題
+  5. 複製下方 JS 範本建立 js/sectionname.js；文字放 data/site.js，不寫死在 HTML
+-->
+
+<!-- ═══ 區塊：sectionname（一句話說明這個區塊做什麼） ═══ -->
+<section id="sectionname" class="block">
+  <h2 class="section-title" data-title></h2>
+  <!-- 只放空的容器，內容由 js/sectionname.js 依 data/ 產生 -->
+  <div id="sectionnameContent"></div>
+</section>
+
+<!--
+  js/sectionname.js 範本：
+
+  /* ============================================================
+   * sectionname.js — sectionname 區塊：一句話說明
+   * 文字來自 data/site.js 的 sectionname。
+   * ============================================================ */
+  (function () {
+    'use strict';
+    const G = window.Gallery, { SITE, $, esc } = G;
+    if (!$('#sectionname')) return;
+    // 例：$('#sectionnameContent').innerHTML = SITE.sectionname.items.map((x) => '<p>' + esc(x) + '</p>').join('');
+  })();
+-->
