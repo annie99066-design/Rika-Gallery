@@ -15,7 +15,7 @@
   const workById = Object.fromEntries(works.map((w) => [w.id, w]));
   const paths = {
     full: (w) => './assets/works/' + w.file,
-    thumb: (w) => './assets/thumbs/' + w.file,
+    thumb: (w) => './assets/thumbs/' + w.id + '.jpg',      // 縮圖一律是 JPG（check.ps1 產生）
     pattern: (name) => './assets/patterns/' + name + '.png'
   };
 

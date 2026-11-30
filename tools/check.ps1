@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools/check.ps1
 # What it does:
 #   1. Validates data/works.js and data/categories.js against assets
-#   2. Generates / refreshes thumbnails in assets/thumbs (max 640px)
+#   2. Generates / refreshes JPG thumbnails in assets/thumbs/<id>.jpg (max 640px)
 #   3. Checks the one-page skeleton: every SITE.nav id has a <section> and js/<id>.js
 #   4. Scans for absolute paths and the forbidden word ORIGINAL
 # Result: PASS (exit 0) or FAIL (exit 1). WARN items do not fail the check.
@@ -79,22 +79,28 @@ foreach ($c in $catOrder) {
 $workFiles | Where-Object { -not $listed.ContainsKey($_) } | ForEach-Object { Warn "not listed in data/works.js: assets/works/$_" }
 
 # ---------- 4. Thumbnails ----------
+# Thumbnails are always JPG: assets/thumbs/<id>.jpg, max 640px, quality 82,
+# transparent areas are filled with white (same as the white comic panel background).
 New-Item -ItemType Directory -Force assets/thumbs | Out-Null
 $made = 0
+$jpgCodec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+$jpgParams = New-Object System.Drawing.Imaging.EncoderParameters 1
+$jpgParams.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), ([long]82)
+$thumbNames = @()
 foreach ($name in $workFiles) {
-  $src = Join-Path $root "assets/works/$name"; $dst = Join-Path $root "assets/thumbs/$name"
+  $tn = [System.IO.Path]::GetFileNameWithoutExtension($name) + '.jpg'; $thumbNames += $tn
+  $src = Join-Path $root "assets/works/$name"; $dst = Join-Path $root "assets/thumbs/$tn"
   if ((Test-Path $dst) -and ((Get-Item $dst).LastWriteTime -ge (Get-Item $src).LastWriteTime)) { continue }
   $im = [System.Drawing.Image]::FromFile($src)
   try {
     $s = [math]::Min(1.0, 640.0 / [math]::Max($im.Width, $im.Height))
-    $w = [int][math]::Round($im.Width * $s); $h = [int][math]::Round($im.Height * $s)
-    $bm = New-Object System.Drawing.Bitmap -ArgumentList $w, $h
-    $g = [System.Drawing.Graphics]::FromImage($bm); $g.InterpolationMode = 'HighQualityBicubic'; $g.DrawImage($im, 0, 0, $w, $h); $g.Dispose()
-    $fmt = if ($name -match '\.jpe?g$') { [System.Drawing.Imaging.ImageFormat]::Jpeg } else { [System.Drawing.Imaging.ImageFormat]::Png }
-    $bm.Save($dst, $fmt); $bm.Dispose(); $made++
+    $tw = [int][math]::Round($im.Width * $s); $th = [int][math]::Round($im.Height * $s)
+    $bm = New-Object System.Drawing.Bitmap -ArgumentList $tw, $th
+    $g = [System.Drawing.Graphics]::FromImage($bm); $g.Clear([System.Drawing.Color]::White); $g.InterpolationMode = 'HighQualityBicubic'; $g.DrawImage($im, 0, 0, $tw, $th); $g.Dispose()
+    $bm.Save($dst, $jpgCodec, $jpgParams); $bm.Dispose(); $made++
   } finally { $im.Dispose() }
 }
-Get-ChildItem assets/thumbs -File | Where-Object { $workFiles -cnotcontains $_.Name } | ForEach-Object { Remove-Item $_.FullName; Write-Host "  removed stale thumbnail: $($_.Name)" }
+Get-ChildItem assets/thumbs -File | Where-Object { $thumbNames -cnotcontains $_.Name } | ForEach-Object { Remove-Item $_.FullName; Write-Host "  removed stale thumbnail: $($_.Name)" }
 
 # ---------- 5. site.js references ----------
 $site = Read-Text 'data/site.js'

@@ -67,7 +67,7 @@
 │   └── layout-editor.html  （本機專用，不上傳）作品區排版調整器：作者拖拉調整後匯出 JSON 給 AI 參考
 └── assets/
     ├── works/            作品原圖
-    ├── thumbs/           縮圖（check.ps1 自動產生，禁止手動修改）
+    ├── thumbs/           縮圖 <id>.jpg（check.ps1 自動產生：最長邊 640px、JPG 品質 82、透明處填白；禁止手動修改）
     ├── patterns/         傘面圖紋（取自 rain.png）
     ├── site/             介面素材（貓咪 gigi_cat.png、hana_cat.png、分頁小圖示 favicon.png 等）
     └── bg/               背景圖
@@ -296,7 +296,8 @@
    check.ps1 會自動檢查：
    - 每個 `file` 都存在，大小寫完全一致；檔名符合命名規則；`id` ＝ 檔名、沒有重複。
    - 每個 `category` 都存在；每個分類的 `cover` 存在且屬於該分類；`pattern` 圖檔存在且不重複。
-   - 補產生或更新縮圖；列出 `assets/works/` 裡沒有列入資料的圖（WARN）。
+   - 補產生或更新 JPG 縮圖、刪除已無原圖的舊縮圖；列出 `assets/works/` 裡沒有列入資料的圖（WARN）。
+   - 效能原則：作品區與吊牌一律用縮圖（`Gallery.paths.thumb`），只有彈窗才載入原圖（`Gallery.paths.full`）。
    - `SITE.nav` 的每個 id 在 `index.html` 都有 `<section>`、以 `data-title` 標題開頭、有對應的 `js/<id>.js`，而且 script 順序正確。
    - 沒有 `/` 開頭的絕對路徑，沒有禁用字樣。
 2. 用 `tools/serve.ps1` 開本地預覽，至少確認：整頁可以從頭捲到尾、雨傘能轉、點分類會跳到 works 並篩選、彈窗能開、新增的內容有出現；也要把視窗縮窄看一次。
